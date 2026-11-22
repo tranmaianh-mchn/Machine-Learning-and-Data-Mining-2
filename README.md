@@ -13,7 +13,7 @@ It will be updated throughout the course to include four labworks.
 | Lab 3 | To be announced | Not started |
 | Lab 4 | To be announced | Not started |
 
-## Lab 1 — Data Exploration, Preprocessing, and PCA
+## Lab 1 - Data Exploration, Preprocessing, and PCA
 
 ### Objectives
 
