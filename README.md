@@ -1,4 +1,4 @@
-# Machine Learning & Data Mining 2 — Labworks
+# Machine Learning & Data Mining 2 - Labworks
 
 This repository contains my practical work for the Machine Learning & Data Mining 2 course, including notebooks, analysis results, visualizations, and reports.
 
