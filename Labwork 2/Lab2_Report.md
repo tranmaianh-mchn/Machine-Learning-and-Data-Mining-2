@@ -1,0 +1,105 @@
+# ML2 - Labwork 2: Clustering
+
+*26 November - 2 December*
+
+| Name | Student ID |
+|---|---|
+| Tran Mai Anh | 2410093 |
+| Nguyen Van Khanh | 2410460 |
+
+## 1. Clustering with K-means
+### 1.1. Dataset 1. Product Classification and Clustering
+#### 1.1.1. Dataset Description and Experimental Protocol
+- Data source: [Product Classification and Clustering](https://archive.ics.uci.edu/dataset/837/product+classification+and+clustering)
+- The dataset contains 35311 records and 7 columns. Here are the feature types:
+
+| Feature | Type |
+|---|---|
+| Product ID | Identifier |
+| Product Title | Unstructured text |
+| Merchant ID | Categorical identifier |
+| Cluster ID | Reference product-group identifier |
+| Cluster Label | Reference group name |
+| Category ID | Categorical label |
+| Category Label | Categorical label name |
+
+**Data Preprocessing**
+- After verifying missing values, duplicate rows, and empty or whitespace-only product titles, it was found that this dataset did not contain any of these issues. Therefore, no records were removed at this stage.
+
+- Input for Clustering is `Product Title`, they were converted to lowercase, stripped of leading and trailing whitespace, and standardized by replacing consecutive whitespace characters with single space. These operations did not modify any product titles
+
+- Since the input consisted of text, the titles were then needed to be transformed into numerical vectors using TF-IDF. With the use of unigrams, which means that each separate token is considered as a feature, the token appeared in at least 2 product titles was retained to help remove titles with no retained tokens. The token can be a character and can contain number or letter.
+
+- After TF-IDF vectorization, 2 records had zero vectors because none of their tokens met the minimum document frequency of two. Therefore, the TF-IDF matrix used for K-means is: $35309$ records $\times 10809$ features
+
+- The K-means was applied only to TF-IDF vectors of Product Title, and Category ID was retained as the categorical label to calculate NMI after clustering. Therefore, Category ID was not used as an input feature.
+
+**Experimental Setup**
+
+- Library: `scikit-learn`. The components used and their purposes are listed below.
+
+| Component | Purpose | 
+|---|---|
+| `TfidfVectorizer` | Convert product titles into TF-IDF vectors |
+| `KMeans` | Perform K-means clustering |
+| `normalized_mutual_info_score` | Evaluate agreement between clusters and reference category labels |
+
+- K-means Parameter Settings:
+
+| Parameter | Setting |
+|---|---|
+| Number of clusters | $k = 2, 3,..., 20$ |
+| Initialization | k-means++ |
+| Number of initializations | 10 | 
+| Maximum iterations | 300 |
+| Random seed for initial comparision | 75 |
+
+The experiment ran on the entire processed TF-IDF matrix, with all other parameters held constant, except the number of clusters, $k$ varied from 2 to 20. After that, the inertia, NMI, and number of iterations were recorded for each value of $k$.
+
+#### 1.1.2. Centroid Initialization Strategy
+The use of K-means++ is to spread the initial centers distributed far apart, helping to reduce the risk of many centers focusing in the same data area. The basic principle is to select the first centroid randomly, then favor points further from the existing centroids, based on their squared distance to the nearest centroid. This process continues until $k$ initial centroids have been selected.
+
+Since K-means relies on the initial centroid position and can converge to different local optima, with the same parameters and value of $k$, different initializations may produce different cluster assignments, inertia, NMI and number of iterations. Poor initialization may lead to higher final inertia. K-means++ helps improve the starting point but does not guarantee the global optimum. In this dataset, each K-means fit used 10 initializations and retained the result with the lowest inertia.
+
+#### 1.1.3. Experiments with Different Values of $k$
+The figure below illustrated the result of $k$:
+
+![Inertia and NMI for different values of $k$ with random seed 75](inertia-nmi.png)
+
+[caption] Figure . Inertia and NMI for different values of $k$ with random seed 75
+
+As shown in the figure, inertia decreased continuously as $k$ increased, but no clear elbow was observed. NMI increased rapidly from $k=2$ to approximately $k=8$, then fluctuated between approximately 0.60 and 0.64. The highest NMI was 0.6442 at $k=16$, while $k=8$ and $k=11$ represented local NMI peaks with fewer clusters. These three values were selected for further evaluation, with $k=10$ included as an additional comparison with the neighboring candidate $k=11$. Since these initial results were obtained using a single random seed, the four candidates were then evaluated across five seeds to assess the stability of their performance.As shown in the figure, inertia decreased continuously as $k$ increased, but no clear elbow was observed. NMI increased rapidly from $k=2$ to approximately $k=8$, then fluctuated between approximately 0.60 and 0.64. The highest NMI was 0.6442 at $k=16$, while $k=8$ and $k=11$ represented local NMI peaks with fewer clusters. These three values were selected for further evaluation, with $k=10$ included as an additional comparison with the neighboring candidate $k=11$. Since these initial results were obtained using a single random seed, the four candidates were then evaluated across five seeds to assess the stability of their performance.
+
+The selected values of $k$ (8, 10, 11, and 16) were tested on 5 seeds 9, 28, 57, 75, and 367 to assess the stability of the clustering. Then, the mean and standard deviation of inertia and NMI were calculated as shown below.
+
+[caption] Mean and standard deviation of NMI and inertia across 5 random seeds
+
+| $k$ | NMI\_mean | NMI\_std | Inertia\_mean | Inertia\_std |
+| --- | --- | --- | --- | --- |
+| 8 | 0.617787 | 0.017918 | 32327.930407 | 45.967695 |
+| 10 | 0.616325 | 0.033288 | 31948.957492 | 30.933034 |
+| 11 | 0.632507 | 0.015098 | 31783.498510 | 52.746598 |
+| 16 | 0.633113 | 0.011291 | 31068.191654 | 47.525203 |
+
+Across five random seeds, $k=16$ achieved the highest mean NMI (0.6331) and the lowest NMI standard deviation (0.0113). However, its mean NMI exceeded that of $k=11$ by only 0.0006. Therefore, **$k=11$** was selected as a compromise between category agreement and the number of clusters. This selection was informed by the reference category labels through NMI.
+
+#### 1.1.4. Clustering Quality Evaluation and Discussion
+Clustering quality was evaluated using Normalized Mutual Information (NMI), an external validation metric. Geometric normalization was used to compare the predicted clusters with the reference category labels. For the selected $k=11$, the mean NMI was $0.6325 \pm 0.0151$ across five random seeds, reported as mean $\pm$ standard deviation. This was close to the result for $k=16$, which achieved $0.6331 \pm 0.0113$. The table below summarizes the clusters obtained with $k=11$ and random seed 75.
+
+[caption] Cluster characteristics for $k=11$ with random seed 75.
+
+| Cluster | Size | Top tokens | Dominant category | Dominant category (%) |
+| --- | --- | --- | --- | --- |
+| 0 | 9463 | camera, black, digital, sony, canon, 5, body, ... | Digital Cameras | 28.49 |
+| 1 | 2532 | tv, hd, smart, 4k, led, hdr, ultra, inch, sams... | TVs | 100.00 |
+| 2 | 1788 | microwave, oven, in, steel, built, stainless, ... | Microwaves | 99.78 |
+| 3 | 1957 | free, frost, freezer, fridge, standing, in, wh... | Fridge Freezers | 71.33 |
+| 4 | 3555 | intel, processor, 2, core, ghz, xeon, cache, 3... | CPUs | 99.86 |
+| 5 | 2531 | washing, machine, white, 1400rpm, spin, 8kg, 9... | Washing Machines | 100.00 |
+| 6 | 6050 | fridge, freezer, white, integrated, freestandi... | Fridge Freezers | 47.04 |
+| 7 | 2137 | k, ler, geschirrsp, bosch, einbau, siemens, hl... | Dishwashers | 35.14 |
+| 8 | 2112 | dishwasher, integrated, place, fully, slimline... | Dishwashers | 99.76 |
+| 9 | 2297 | sim, phone, mobile, free, smartphone, iphone, ... | Mobile Phones | 100.00 |
+| 10 | 887 | washer, dryer, white, 5kg, 6kg, dry, 7kg, wash... | Washing Machines | 100.00 |
+
+For the selected configuration ($k=11$, seed 75), seven clusters had a dominant-category proportion above 99%. Their top tokens generally reflected identifiable product types. However, clusters 0, 6, and 7 contained mixed categories, with no category accounting for more than half of their records. Washing Machines also dominated two separate clusters, whose top tokens suggested different product descriptions. These results indicate that the clusters captured both category-related vocabulary and distinctions within categories.
