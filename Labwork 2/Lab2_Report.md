@@ -103,3 +103,60 @@ Clustering quality was evaluated using Normalized Mutual Information (NMI), an e
 | 10 | 887 | washer, dryer, white, 5kg, 6kg, dry, 7kg, wash... | Washing Machines | 100.00 |
 
 For the selected configuration ($k=11$, seed 75), seven clusters had a dominant-category proportion above 99%. Their top tokens generally reflected identifiable product types. However, clusters 0, 6, and 7 contained mixed categories, with no category accounting for more than half of their records. Washing Machines also dominated two separate clusters, whose top tokens suggested different product descriptions. These results indicate that the clusters captured both category-related vocabulary and distinctions within categories.
+
+## 2. Subspace Clustering and Dimensionality Reduction
+### 2.1. Dataset Overview and Preprocessing
+- Data source: [Human Activity Recognition Using Smartphones](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones)
+
+The dataset was split into train and test; therefore, we merged the train and test set together to analyze clustering. This dataset consisted of 10299 records and 561 features, with no missing values, duplicate records, or any error value data, so no records were removed at this stage. As observed from the table below, the activity classes were relatively balanced, ranging from 13.65% to 18.88%:
+
+activity\_id | Activity | Count | Percentage (%) |
+| --- | --- | --- | --- |
+| 1 | WALKING | 1722 | 16.72 |
+| 2 | WALKING\_UPSTAIRS | 1544 | 14.99 |
+| 3 | WALKING\_DOWNSTAIRS | 1406 | 13.65 |
+| 4 | SITTING | 1777 | 17.25 |
+| 5 | STANDING | 1906 | 18.51 |
+| 6 | LAYING | 1944 | 18.88 |
+
+Before applying PCA and K-means, all features were standardized using z-score normalization. This prevented features with larger variances from dominating the analysis.
+
+### 2.2. PCA and Visualization
+PCA was applied to the standardized dataset to reduce its dimensionality. The explained variance of the first 10 PCs are presented in the table below:
+
+[caption] Explained and cumulative variance of the first 10 PCs.
+
+| Principal component (PC) | Explained variance (%) | Cumulative variance (%) |
+|---|---|---|
+| 1 | 50.74 | 50.74 |
+| 2 | 6.24 | 56.98 |
+| 3 | 2.69 | 59.67 |
+| 4 | 2.45 | 62.12 |
+| 5 | 1.89 | 64.01 |
+| 6 | 1.63 | 65.64 |
+| 7 | 1.41 | 67.06 |
+| 8 | 1.22 | 68.27 |
+| 9 | 0.99 | 69.26 |
+| 10 | 0.95 | 70.21 |
+
+As observed, PC1 explained 50.74% of the total variance, while the first 2 PCs explained 56.98%. We have found that to retain at least 90% of the total variance, 65 PCs were selected, reducing the dimensionality from 561 to 65. 
+
+The data were projected onto PC1 and PC2 for 2D visualization by activity:
+
+![Projection by activity](pca.png)
+
+[caption] Projection by activity onto PC1 and PC2.
+
+The projection performed a clear separation mainly along PC1; however, the three walking activities still overlapped, with walking upstairs tend to have lower PC2 values. Sitting, standing, and laying also overlapped considerably. Since the first two components explained only 56.98% of the total variance, the plot provided a partial view of the data structure.
+
+### 2.3. Clustering comparison
+K-means was applied to both the original standardized data with 561 features and PCA representation with 65 components. Both experiments used k-means++ initialization, 10 inits/fit and a maximum of 300 iterations. Each of them was repeated using 5 random seeds: 9, 28, 57, 75, and 367. The results are displayed below as mean $\pm$ standard deviation.
+
+| Space | Dimensions | NMI | ARI | K-means runtime (s) |
+| --- | --- | --- | --- | --- |
+| Original | 561 | 0.55951 $\pm$ 0.00042 | 0.41929 $\pm$ 0.00016 | 1.01544 $\pm$ 0.14345 |
+| PCA | 65 | 0.56007 $\pm$ 0.00019 | 0.41981 $\pm$ 0.00021 | 0.15610 $\pm$ 0.01611 |
+
+Clustering was evaluated using Normalized Mutual Information (NMI) and Adjusted Rand Index (ARI). NMI measures the shared information between the 2 label assignments, while ARI measures pairwise agreement adjusted for chance. Higher values indicate better agreement with the activity labels for both metrics.
+
+From the table result, NMI and ARI illustrated a very small decrease, suggest that the clustering quality was largely preserved after dimensionality reduction. Both the original dataset and the PCA representation produced consistent values across 5 random seeds. The average K-means runtime decreased from 1.0135 seconds to 0.1617 seconds, excluding the time required for PCA. Thus, PCA reduced the runtime of K-means while maintaining comparable clustering quality.
