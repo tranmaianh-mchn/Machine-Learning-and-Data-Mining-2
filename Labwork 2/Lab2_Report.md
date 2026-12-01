@@ -139,7 +139,7 @@ PCA was applied to the standardized dataset to reduce its dimensionality. The ex
 | 9 | 0.99 | 69.26 |
 | 10 | 0.95 | 70.21 |
 
-As observed, PC1 explained 50.74% of the total variance, while the first 2 PCs explained 56.98%. We have found that to retain at least 90% of the total variance, 65 PCs were selected, reducing the dimensionality from 561 to 65. 
+The first two and three principal components retained 56.98% and 59.67% of the total variance, respectively. These representations were used for clustering in 2D and 3D. The 65-component representation, retaining 90.05% of the variance, was also included to examine clustering performance when more information was preserved.
 
 The data were projected onto PC1 and PC2 for 2D visualization by activity:
 
@@ -150,13 +150,15 @@ The data were projected onto PC1 and PC2 for 2D visualization by activity:
 The projection performed a clear separation mainly along PC1; however, the three walking activities still overlapped, with walking upstairs tend to have lower PC2 values. Sitting, standing, and laying also overlapped considerably. Since the first two components explained only 56.98% of the total variance, the plot provided a partial view of the data structure.
 
 ### 2.3. Clustering comparison
-K-means was applied to both the original standardized data with 561 features and PCA representation with 65 components. Both experiments used k-means++ initialization, 10 inits/fit and a maximum of 300 iterations. Each of them was repeated using 5 random seeds: 9, 28, 57, 75, and 367. The results are displayed below as mean $\pm$ standard deviation.
+K-means was applied to four representations: the original standardized data with 561 features, the first two principal components, the first three principal components, and 65 principal components retaining 90.05% of the total variance. All experiments used six clusters, corresponding to the six reference activity classes, with k-means++ initialization, 10 initializations per fit, and a maximum of 300 iterations. Each configuration was evaluated using five random seeds: 9, 28, 57, 75, and 367. Results are reported as mean $\pm$ standard deviation.
 
 | Space | Dimensions | NMI | ARI | K-means runtime (s) |
 | --- | --- | --- | --- | --- |
 | Original | 561 | 0.55951 $\pm$ 0.00042 | 0.41929 $\pm$ 0.00016 | 1.01544 $\pm$ 0.14345 |
-| PCA | 65 | 0.56007 $\pm$ 0.00019 | 0.41981 $\pm$ 0.00021 | 0.15610 $\pm$ 0.01611 |
+| PCA 2D | 2 | 0.44247 $\pm$ 0.00006 | 0.27444 $\pm$ 0.00011 | 0.06904 $\pm$ 0.01639 |
+| PCA 3D | 3 | 0.44704 $\pm$ 0.00071 | 0.27754 $\pm$ 0.00088 | 0.09074 $\pm$ 0.03382 |
+| PCA  90% | 65 | 0.56007 $\pm$ 0.00019 | 0.41981 $\pm$ 0.00021 | 0.15610 $\pm$ 0.01611 |
 
-Clustering was evaluated using Normalized Mutual Information (NMI) and Adjusted Rand Index (ARI). NMI measures the shared information between the 2 label assignments, while ARI measures pairwise agreement adjusted for chance. Higher values indicate better agreement with the activity labels for both metrics.
+Clustering quality was evaluated against the reference activity labels using Normalized Mutual Information (NMI) with geometric normalization and Adjusted Rand Index (ARI). NMI measures shared information between the reference labels and cluster assignments, whereas ARI measures pairwise agreement adjusted for chance. ARI was included as an additional evaluation metric beyond those presented in the lecture slides. Higher values indicate better agreement for both metrics.
 
 From the table result, NMI and ARI illustrated a very small decrease, suggest that the clustering quality was largely preserved after dimensionality reduction. Both the original dataset and the PCA representation produced consistent values across 5 random seeds. The average K-means runtime decreased from 1.0135 seconds to 0.1617 seconds, excluding the time required for PCA. Thus, PCA reduced the runtime of K-means while maintaining comparable clustering quality.
