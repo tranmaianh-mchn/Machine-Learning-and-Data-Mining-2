@@ -152,13 +152,13 @@ The projection performed a clear separation mainly along PC1; however, the three
 ### 2.3. Clustering comparison
 K-means was applied to four representations: the original standardized data with 561 features, the first two principal components, the first three principal components, and 65 principal components retaining 90.05% of the total variance. All experiments used six clusters, corresponding to the six reference activity classes, with k-means++ initialization, 10 initializations per fit, and a maximum of 300 iterations. Each configuration was evaluated using five random seeds: 9, 28, 57, 75, and 367. Results are reported as mean $\pm$ standard deviation.
 
-| Space | Dimensions | NMI | ARI | K-means runtime (s) |
-| --- | --- | --- | --- | --- |
-| Original | 561 | 0.55951 $\pm$ 0.00042 | 0.41929 $\pm$ 0.00016 | 1.01544 $\pm$ 0.14345 |
-| PCA 2D | 2 | 0.44247 $\pm$ 0.00006 | 0.27444 $\pm$ 0.00011 | 0.06904 $\pm$ 0.01639 |
-| PCA 3D | 3 | 0.44704 $\pm$ 0.00071 | 0.27754 $\pm$ 0.00088 | 0.09074 $\pm$ 0.03382 |
-| PCA  90% | 65 | 0.56007 $\pm$ 0.00019 | 0.41981 $\pm$ 0.00021 | 0.15610 $\pm$ 0.01611 |
+| Space | Dimensions | NMI | ARI |
+| --- | --- | --- | --- |
+| Original | 561 | 0.55951 $\pm$ 0.00042 | 0.41929 $\pm$ 0.00016 |
+| PCA 2D | 2 | 0.44247 $\pm$ 0.00006 | 0.27444 $\pm$ 0.00011 |
+| PCA 3D | 3 | 0.44704 $\pm$ 0.00071 | 0.27754 $\pm$ 0.00088 |
+| PCA  90% | 65 | 0.56007 $\pm$ 0.00019 | 0.41981 $\pm$ 0.00021 |
 
 Clustering quality was evaluated against the reference activity labels using Normalized Mutual Information (NMI) with geometric normalization and Adjusted Rand Index (ARI). NMI measures shared information between the reference labels and cluster assignments, whereas ARI measures pairwise agreement adjusted for chance. ARI was included as an additional evaluation metric beyond those presented in the lecture slides. Higher values indicate better agreement for both metrics.
 
-From the table result, NMI and ARI illustrated a very small decrease, suggest that the clustering quality was largely preserved after dimensionality reduction. Both the original dataset and the PCA representation produced consistent values across 5 random seeds. The average K-means runtime decreased from 1.0135 seconds to 0.1617 seconds, excluding the time required for PCA. Thus, PCA reduced the runtime of K-means while maintaining comparable clustering quality.
+From the table result, NMI and ARI illustrated a very small decrease, suggest that the clustering quality was largely preserved after dimensionality reduction. Both the original dataset and the PCA representation produced consistent values across 5 random seeds. 
