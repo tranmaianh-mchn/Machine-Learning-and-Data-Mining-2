@@ -122,6 +122,7 @@ Overall, the classes do not appear fully linearly separable in this 2D projectio
 In this dataset, we used Linear, Polynomial, and RBF kernels. While the linear kernel produces linear decision boundaries in the feature space and is used to evaluate the classification ability in linear model, the polynomial kernel allows non-linear decision boundaries by capturing the polynomial interactions between features, with the `degree` determines the polynomial order. The RBF kernel is used to measure the similarity based on the instances' distance, with the use of `gamma` to adjust the range of each instance's influence.
 
 **Experimental Setup:**
+
 | | |
 |---|---|
 | Standardized numerical features | 16 |
@@ -140,7 +141,7 @@ The scaler was fitted only on the training set and then used to transform both t
 | Polynomial | 90.25 | 9.75 | 91.69 | 264 |
 | RBF | 92.73 | 7.27 | 94.05 | 197 |
 
-As observed, RBF achieved the highest accuracy (92.73%) and macro F1 (94.05%), accounted for 197 missclassified samples. The closely behind RBF is Linear SVM, with an accuracy of 92.14% and 213 missclassified samples. Polynomial SVM obtained the lowest accuracy (90.25%) under the tested configuration. However, these results depend on the initial hyperparameter settings. Cross-validation was therefore used in the next experiment to select suitable settings for each kernel.
+As observed, RBF achieved the highest accuracy (92.73%) and macro F1 (94.05%), accounted for 197 misclassified samples. The closely behind RBF is Linear SVM, with an accuracy of 92.14% and 213 misclassified samples. Polynomial SVM obtained the lowest accuracy (90.25%) under the tested configuration. However, these results depend on the initial hyperparameter settings. Cross-validation was therefore used in the next experiment to select suitable settings for each kernel.
 
 #### 1.2. The use of cross-validation to select suitable parameter settings
 In this part, we combined the training and validation set, account for 10834 samples and keep the remaining 2709 samples for test set. Therefore, the hyperparameter search spcae for SVM classifiers are shown below. Here, C adjusts the margin violation penalty; gamma adjusts the range of influence of the sample for RBF; degree is polynomial.
@@ -189,3 +190,11 @@ It can be easily seen that BOMBAY class achieved the highest precision, recall, 
 The largest confision occured between SIRA and DERMASON, with 55 samples where predicted as DERMASON, while 34 DERMASONS samples were predicted as SIRA. These accounted for 89 out of 182 misclassification, approximately 48.9% of all errors. Confusion also occurred between BARBUNYA and CALI, with 19 BARBUNYA samples predicted as CALI and six samples misclassified in the opposite direction. These patterns are consistent with the overlaps observed in the PCA visualization, although this projection represents only two dimensions.
 
 #### 1.4. Multi-class Classification between One-vs-One (OvO) and One-vs-Rest (OvR)
+OvO trains one classifier for each pair of classes, and the predictions are combined through voting, OvR trains one classifier per class against all remaining classes, and the class with the highest decision score is selected. For the Dry Bean dataset, OvO included 21 classifiers, and OvR included 7 of them. In the experimental setup, both OvO and OvR used the same set of 10834 samples for development and 2709 samples for testing. All 16 numerical features were standardized using a scaler fitted only on the training set. As mentioned, RBF achieved the best performance, so both of them used RBF kernel with $C=10$ and gamma = "scale". We used the available library of OvO and OvR (`SVC` and `OneVsRestClassifier`), in which hyperparameters were kept fixed rather than tuned separately for each strategy. The results of OvO and OvR are shown below:
+
+| Strategy | Binary classifiers | Test accuracy (%) | Test error (%) | Macro F1 (%) | Misclassified samples |
+| --- | --- | --- | --- | --- | --- |
+| OvO | 21 | 93.28 | 6.72 | 94.31 | 182 |
+| OvR | 7 | 93.32 | 6.68 | 94.38 | 181 |
+
+As observed, OvR achieved a slightly higher test accuracy than OvO, misclassifying 181 samples, compared with 182 for OvO. The difference was only one test sample, indicating very similar classification performance. The Macro F1 was also slightly higher for OvR, with 94.31% for OvO and 94.38% for OvR. Overall, both strategies achieved comparable predictive performance under the tested configuration.
